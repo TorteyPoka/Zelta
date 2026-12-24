@@ -6,14 +6,8 @@ import numpy as np
 import pytest
 import torch
 
-from zelta.config import DeviceConfig, TrainConfig
-from zelta.data import IGNORE
-from zelta.detect import WaterDetector
-from zelta.export import export_onnx
-from zelta.live import TiltLog, Zelta, run_picture, run_stream
-from zelta.metrics import Scores, water_loss
-from zelta.__main__ import main
-from zelta.train import evaluate, train
+from notebook_code import (IGNORE, DeviceConfig, Scores, TiltLog, TrainConfig, WaterDetector, Zelta, evaluate, export_onnx,
+                           run_picture, run_stream, train, water_loss)
 from scenes import scene, write_dataset
 
 TINY = dict(architecture="Unet", encoder="mobilenet_v2", encoder_weights=None, image_size=64, batch_size=4, workers=0)
@@ -35,24 +29,16 @@ def test_run_files_and_test_scores(trained):
     json.dumps(result)
 
 
-def test_command_line(trained, tmp_path, capsys):
+def test_run_again_continues_and_changed_settings_are_refused(trained, capsys):
     root, best = trained
-    assert main(["check", str(root / "data")]) == 0
-    assert main(["evaluate", str(best), str(root / "data")]) == 0
-    picture = next((root / "data/images").iterdir())
-    assert main(["run", str(best), str(picture), "--out", str(tmp_path / "p.png")]) == 0
-    assert "NOT READY" not in capsys.readouterr().out and (tmp_path / "p.png").exists()
+    assert train(root / "data", TrainConfig(**TINY, epochs=1), root / "out", device="cpu") == best
+    assert "Continuing" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="settings changed"):
+        train(root / "data", TrainConfig(**TINY, epochs=2), root / "out", device="cpu")
 
 
-def test_finished_run_is_not_overwritten(trained):
-    root, _ = trained
-    with pytest.raises(FileExistsError):
-        train(root / "data", TrainConfig(**TINY, epochs=1), root / "out", device="cpu")
-
-
-def test_resume_and_init_from(trained, tmp_path):
+def test_start_from_the_public_model(trained, tmp_path):
     root, best = trained
-    train(root / "data", TrainConfig(**TINY, epochs=1), root / "out", resume=True, device="cpu")
     train(root / "data", TrainConfig(**TINY, epochs=1), tmp_path / "b", init_from=best, device="cpu")
     assert (tmp_path / "b/best.pt").exists()
 

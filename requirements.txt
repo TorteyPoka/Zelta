@@ -5,9 +5,9 @@ timm>=1.0
 albumentations>=2.0.8,<2.1
 opencv-python-headless>=4.10
 numpy
-pyyaml
 tqdm
-# Only for `python -m zelta export` and for running .onnx models
+matplotlib
+# Only for exporting and running .onnx models
 onnx
 onnxscript
 onnxruntime

@@ -1,9 +1,7 @@
 import numpy as np
 import pytest
 
-from zelta.alerts import AlertLogic, Level, frame_problem
-from zelta.config import AlertConfig, DeviceConfig
-from zelta.distance import WaterDistance
+from notebook_code import AlertConfig, AlertLogic, DeviceConfig, Level, WaterDistance, frame_problem
 
 NONE = WaterDistance(False)
 
@@ -17,7 +15,7 @@ def run(logic, items, start=0.0, step=0.1):
 
 
 def test_two_metres_is_the_default_line():
-    logic = AlertLogic(DeviceConfig.load("configs/device.yaml").alerts)
+    logic = AlertLogic(DeviceConfig().alerts)
     assert logic.classify(at(2.0)) == Level.DANGER
     assert logic.classify(at(2.01)) == Level.WARNING
     assert logic.classify(WaterDistance(True)) == Level.WARNING     # distance unknown
