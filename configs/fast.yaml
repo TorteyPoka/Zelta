@@ -1,0 +1,18 @@
+# Small, fast setup for a wearable processor.
+architecture: Unet
+encoder: mobilenet_v2
+encoder_weights: imagenet     # start from ImageNet weights, downloaded on first use
+image_size: 512               # long side in pixels; must be a multiple of 32
+batch_size: 16
+epochs: 80
+patience: 15                  # stop after this many epochs without improvement
+lr_encoder: 0.0001
+lr_decoder: 0.0005
+weight_decay: 0.01
+workers: 2
+seed: 42
+val_ratio: 0.15
+test_ratio: 0.15
+miss_weight: 0.7              # 0.5 treats missed water and false water equally; higher punishes misses more
+edge_weight: 3.0              # extra weight on pixels at the water's edge, which set the distance
+threshold_beta: 2.0           # cut-off is chosen with this F-score; above 1 favours finding all water
