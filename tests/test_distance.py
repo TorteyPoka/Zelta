@@ -3,8 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from zelta.config import CameraConfig
-from zelta.distance import GroundDistance, tilt_from_accelerometer
+from notebook_code import CameraConfig, GroundDistance, tilt_from_accelerometer
 from scenes import scene
 
 

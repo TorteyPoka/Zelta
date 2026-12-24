@@ -46,6 +46,6 @@ def write_dataset(root, count, size=(180, 320), dry_every=5):
         distance = None if i % dry_every == 0 else rng.uniform(0.3, 5)
         image, mask = scene(distance, rng.uniform(5, 30), rng.uniform(-8, 8), seed=i, size=size,
                             half_width=rng.uniform(0.6, 3), length=rng.uniform(1, 5))
-        name = f"place{i // 4:03d}_{i % 4:04d}"
+        name = str(i + 1)
         cv2.imwrite(str(root / "images" / f"{name}.jpg"), image[..., ::-1])
         cv2.imwrite(str(root / "masks" / f"{name}.png"), mask)

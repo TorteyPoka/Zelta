@@ -1,9 +1,11 @@
+import zipfile
+
 import cv2
 import numpy as np
 import pytest
 
-from zelta.convert import convert_labels
-from zelta.data import IGNORE, WaterDataset, check_dataset, find_pairs, read_mask, split_pairs, to_input
+from notebook_code import (IGNORE, Pair, TrainConfig, WaterDataset, build_public_dataset, check_dataset, find_pairs,
+                           read_mask, split_pairs, to_input, train)
 from scenes import write_dataset
 
 
@@ -49,26 +51,25 @@ def test_problems_are_reported(dataset):
     assert any("no mask" in p for p in report.problems) and any("10x10" in p for p in report.problems)
 
 
-def test_split_keeps_scenes_together(dataset):
-    sets, _ = split_pairs(find_pairs(dataset)[0], 0.15, 0.15)
-    scenes = [{p.scene for p in s} for s in sets.values()]
-    assert not (scenes[0] & scenes[1] or scenes[0] & scenes[2] or scenes[1] & scenes[2])
-    assert sum(len(s) for s in sets.values()) == 40 and len(sets["train"]) >= 24
+def test_no_training_when_a_mask_is_missing(dataset, tmp_path):
+    (dataset / "masks/7.png").unlink()
+    with pytest.raises(ValueError, match="did not start"):
+        train(dataset, TrainConfig(), tmp_path / "out", device="cpu")
+    assert not (tmp_path / "out").exists()
 
 
-def test_split_without_scene_names_warns(dataset):
-    pairs = find_pairs(dataset)[0]
-    for p in pairs:
-        p.scene = ""
-    sets, note = split_pairs(pairs, 0.15, 0.15)
-    assert "too good" in note and all(sets.values())
+def test_numbers_are_sorted_as_numbers(dataset):
+    assert [p.name for p in find_pairs(dataset)[0]] == [str(i) for i in range(1, 41)]
 
 
-def test_scenes_csv(dataset):
-    names = [p.name for p in find_pairs(dataset)[0]]
-    (dataset / "scenes.csv").write_text("name,scene\n" + "\n".join(f"{n}.jpg,s{i % 8}" for i, n in enumerate(names)))
-    pairs, problems = find_pairs(dataset)
-    assert not problems and len({p.scene for p in pairs}) == 8
+def test_split_keeps_neighbours_together(dataset):
+    pairs = find_pairs(dataset)[0] * 5      # 200 pictures, so runs of 5
+    for i, pair in enumerate(pairs):
+        pairs[i] = Pair(str(i), pair.image, pair.mask)
+    sets = split_pairs(pairs, 0.15, 0.15)
+    where = {p.name: name for name, members in sets.items() for p in members}
+    assert len(where) == 200 and len(sets["train"]) >= 130 and len(sets["val"]) >= 20 and len(sets["test"]) >= 20
+    assert all(len({where[str(i + j)] for j in range(5)}) == 1 for i in range(0, 200, 5))
 
 
 def test_padding_is_ignored_and_labels_stay_binary(dataset):
@@ -76,23 +77,26 @@ def test_padding_is_ignored_and_labels_stay_binary(dataset):
         image, label = WaterDataset(find_pairs(dataset)[0], 128, train)[1]
         assert image.shape == (3, 128, 128) and set(label.unique().tolist()) <= {0, 1, IGNORE}
     image, label = WaterDataset(find_pairs(dataset)[0], 128)[1]
-    assert (label[72:] == IGNORE).all() and (label[:72] != IGNORE).all()
+    # 320x180 shrinks to 96x54 inside a 16 px margin.
+    assert (label[16:70, 16:112] != IGNORE).all() and (label != IGNORE).sum() == 54 * 96
 
 
 def test_portrait_input():
-    tensor, shape = to_input(np.zeros((400, 200, 3), np.uint8), 128)
-    assert tensor.shape == (3, 128, 128) and shape == (128, 64)
+    tensor, area = to_input(np.zeros((400, 200, 3), np.uint8), 128)
+    assert tensor.shape == (3, 128, 128) and tensor[0][area].shape == (96, 48)
 
 
-def test_convert_ids_and_colours(tmp_path):
-    for d in ("i", "l", "c"):
-        (tmp_path / d).mkdir()
-    ids = np.zeros((20, 20)); ids[:10] = 7; ids[10:12] = 9
-    colour = np.zeros((20, 20, 3)); colour[:10] = [255, 0, 0]   # OpenCV writes BGR, so this is RGB 0,0,255
-    cv2.imwrite(str(tmp_path / "i/a.jpg"), np.zeros((20, 20, 3), np.uint8))
-    save_mask(tmp_path / "l/a_ids.png", ids)
-    save_mask(tmp_path / "c/a.png", colour)
-    assert convert_labels(tmp_path / "i", tmp_path / "l", tmp_path / "o1", water_ids=[7, 9], ignore_suffix="_ids") == (1, [])
-    assert read_mask(tmp_path / "o1/masks/a.png").sum() == 240
-    convert_labels(tmp_path / "i", tmp_path / "c", tmp_path / "o2", water_colours=[[0, 0, 255]])
-    assert read_mask(tmp_path / "o2/masks/a.png").sum() == 200
+def test_public_dataset_builder(tmp_path):
+    """ADE20K labels become pairs named 1.jpg and 1.png with water white and everything else black."""
+    wet = np.full((40, 40), 14, np.uint8); wet[:10] = 61          # earth and river
+    dry = np.full((40, 40), 4, np.uint8)                          # floor
+    tub = dry.copy(); tub[:10] = 38
+    unlabelled = np.zeros((40, 40), np.uint8); unlabelled[:10] = 61
+    with zipfile.ZipFile(tmp_path / "a.zip", "w") as z:
+        for i, label in enumerate([wet, dry, tub, unlabelled, wet, dry, dry]):
+            z.writestr(f"ADE/annotations/training/p{i}.png", cv2.imencode(".png", label)[1].tobytes())
+            z.writestr(f"ADE/images/training/p{i}.jpg", cv2.imencode(".jpg", np.dstack([label] * 3))[1].tobytes())
+    build_public_dataset(tmp_path / "a.zip", tmp_path / "out")
+    pairs, problems = find_pairs(tmp_path / "out")
+    assert not problems and [(p.image.name, p.mask.name) for p in pairs] == [(f"{i}.jpg", f"{i}.png") for i in range(1, 5)]
+    assert sorted(int(read_mask(p.mask).sum()) for p in pairs) == [0, 0, 400, 400]
