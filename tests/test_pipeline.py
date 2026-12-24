@@ -10,7 +10,7 @@ from notebook_code import (IGNORE, DeviceConfig, Scores, TiltLog, TrainConfig, W
                            run_picture, run_stream, train, water_loss)
 from scenes import scene, write_dataset
 
-TINY = dict(architecture="Unet", encoder="mobilenet_v2", encoder_weights=None, image_size=64, batch_size=4, workers=0)
+TINY = dict(architecture="Unet", encoder="mobilenet_v2", encoder_weights=None, image_size=96, batch_size=4, workers=0)
 
 
 @pytest.fixture(scope="module")

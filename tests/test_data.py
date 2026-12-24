@@ -77,12 +77,13 @@ def test_padding_is_ignored_and_labels_stay_binary(dataset):
         image, label = WaterDataset(find_pairs(dataset)[0], 128, train)[1]
         assert image.shape == (3, 128, 128) and set(label.unique().tolist()) <= {0, 1, IGNORE}
     image, label = WaterDataset(find_pairs(dataset)[0], 128)[1]
-    assert (label[72:] == IGNORE).all() and (label[:72] != IGNORE).all()
+    # 320x180 shrinks to 96x54 inside a 16 px margin.
+    assert (label[16:70, 16:112] != IGNORE).all() and (label != IGNORE).sum() == 54 * 96
 
 
 def test_portrait_input():
-    tensor, shape = to_input(np.zeros((400, 200, 3), np.uint8), 128)
-    assert tensor.shape == (3, 128, 128) and shape == (128, 64)
+    tensor, area = to_input(np.zeros((400, 200, 3), np.uint8), 128)
+    assert tensor.shape == (3, 128, 128) and tensor[0][area].shape == (96, 48)
 
 
 def test_public_dataset_builder(tmp_path):
