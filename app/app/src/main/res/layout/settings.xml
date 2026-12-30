@@ -1,0 +1,35 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:labelFor="@+id/code" android:text="Pairing code (shown when the child device is installed)" />
+        <EditText android:id="@id/code" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="XXXX-XXXX-XXXX-XXXX" android:importantForAutofill="no"
+            android:inputType="textCapCharacters|textNoSuggestions" android:minHeight="48dp" android:typeface="monospace" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:text="Water model (.onnx file from the notebook)" />
+        <TextView android:id="@+id/model" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="@color/ink" android:textSize="16sp" />
+        <Button android:id="@+id/choose" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Choose model file" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:labelFor="@+id/danger" android:text="Danger distance in metres" />
+        <EditText android:id="@id/danger" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:importantForAutofill="no" android:inputType="numberDecimal" android:minHeight="48dp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:labelFor="@+id/address" android:text="Device address (leave empty to find it automatically)" />
+        <EditText android:id="@id/address" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="192.168.43.20" android:importantForAutofill="no"
+            android:inputType="textUri" android:minHeight="48dp" />
+
+        <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="60dp"
+            android:layout_marginTop="24dp" android:text="Save" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:text="Zelta is an extra layer of protection. It never replaces an adult watching, and the camera cannot see water behind or beside the child." />
+    </LinearLayout>
+</ScrollView>

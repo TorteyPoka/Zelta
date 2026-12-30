@@ -7,3 +7,4 @@ runs/
 *.pt
 *.onnx
 *.onnx.data
+!app/app/src/test/resources/stand_in.onnx
