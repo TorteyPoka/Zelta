@@ -10,7 +10,7 @@ import java.nio.FloatBuffer
 import kotlin.math.*
 
 /**
- * Finds water with the .onnx file saved by section 12 of Zelta.ipynb.
+ * Finds water with the .onnx file saved at the end of Zelta.ipynb.
  * Prepares pictures exactly as the notebook's to_input does; ParityTest compares them.
  * Unlike the notebook it does not also check the mirrored picture, which would halve the speed.
  */
@@ -28,7 +28,7 @@ class Detector(path: String, threads: Int = 4) : AutoCloseable {
         }
         try {
             val meta = session.metadata.customMetadata["zelta"]
-                ?: throw IllegalArgumentException("This is not a Zelta model. Use the .onnx file from section 12 of the notebook")
+                ?: throw IllegalArgumentException("This is not a Zelta model. Use the .onnx file from the end of the notebook")
             val json = JSONObject(meta)
             size = json.getInt("image_size")
             val threshold = json.getDouble("threshold")

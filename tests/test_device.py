@@ -96,3 +96,14 @@ def test_unknown_setting_is_refused(tmp_path):
     (tmp_path / "c.json").write_text('{"hieght": 1}')
     with pytest.raises(SystemExit):
         zd.load_config(tmp_path / "c.json")
+
+
+def test_calibration_picture_has_the_streamed_size(device, tmp_path, monkeypatch):
+    (tmp_path / "c.json").write_text(json.dumps({"source": device.config["source"]}))
+    monkeypatch.setattr(sys, "argv", ["zelta", "--config", str(tmp_path / "c.json"), "--picture", str(tmp_path / "p.jpg")])
+    zd.main()
+    assert cv2.imread(str(tmp_path / "p.jpg")).shape == (240, 320, 3)
+
+
+def test_leaning_is_allowed_for_when_the_settings_do_not_say():
+    assert zd.load_config("missing.json")["camera"]["tilt_error_deg"] == 5

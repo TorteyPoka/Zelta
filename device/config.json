@@ -9,6 +9,7 @@
     "height_m": 0.5,
     "pitch_deg": 15.0,
     "roll_deg": 0.0,
-    "hfov_deg": 70.0
+    "hfov_deg": 70.0,
+    "tilt_error_deg": 5.0
   }
 }

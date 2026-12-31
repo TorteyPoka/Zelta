@@ -36,8 +36,9 @@ DEFAULTS = {
     "name": "Zelta",
     "source": 0,                  # camera number, a GStreamer pipeline, or a video file for a trial run
     "width": 640, "height": 480, "fps": 10, "jpeg_quality": 80,
-    "camera": {                   # MEASURE these on the finished device; see section 9 of Zelta.ipynb
+    "camera": {                   # MEASURE these on the finished device; see the README
         "height_m": 0.5, "pitch_deg": 15.0, "roll_deg": 0.0, "hfov_deg": 70.0,
+        "tilt_error_deg": 5.0,    # there is no motion sensor, and the body leans while walking
     },
 }
 
@@ -216,9 +217,19 @@ def main():
     parser.add_argument("--identity", default=Path.home() / ".zelta", help="folder for the pairing code and key")
     parser.add_argument("--port", type=int, default=STREAM_PORT)
     parser.add_argument("--show-code", action="store_true", help="print the pairing code and stop")
+    parser.add_argument("--picture", metavar="FILE", help="save one picture for calibration and stop")
     args = parser.parse_args()
     if args.show_code:
         print(pretty(load_identity(args.identity)[0]))
+        return
+    if args.picture:
+        camera, number, jpeg = Camera(load_config(args.config)), 0, b""
+        for _ in range(10):                         # the first pictures can be too dark
+            number, jpeg = camera.after(number, 5)
+        if not jpeg:
+            raise SystemExit("No picture. Stop the service first: sudo systemctl stop zelta-device")
+        Path(args.picture).write_bytes(jpeg)
+        print(f"Saved {args.picture}")
         return
     Device(load_config(args.config), args.identity, args.port).run()
 

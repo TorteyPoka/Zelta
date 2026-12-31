@@ -24,10 +24,10 @@ Every image needs a mask. Training does not start if one is missing or is not bl
 ## Child device and phone app
 The Orange Pi on the child (`device/`) sends its camera's video over Wi-Fi. The caregiver's Android phone (`app/`) finds the water, measures the distance and sounds the alarm. The video goes straight from one to the other, encrypted, and never to the internet.
 
-1. **Model.** In the notebook set `SETUP = "fast"`, train, and run section 12. Copy `water_fast.onnx` to the phone. The `accurate` model is about six times slower and is likely to be too slow for a phone.
+1. **Model.** In the notebook set `SETUP = "fast"`, train, and run "Save a version for the device". Copy `water_fast.onnx` to the phone. The `accurate` model is about six times slower and is likely to be too slow for a phone.
 2. **Wi-Fi.** Turn on the phone's hotspot and join it from the Orange Pi: `sudo nmcli device wifi connect "HOTSPOT NAME" password "PASSWORD"`. A home Wi-Fi that both use also works.
 3. **Orange Pi.** Copy the `device` folder to it and run `sh install.sh` inside. It starts by itself from then on, and prints the pairing code. Show the code again with `python3 zelta_device.py --show-code`.
-4. **Measure** the lens height, downward tilt and field of view, and write them in `device/config.json`. Then run `sudo systemctl restart zelta-device`. Wrong values give wrong distances.
+4. **Measure** the lens height (`height_m`), downward tilt (`pitch_deg`) and field of view (`hfov_deg`), and write them in `device/config.json`. If the notebook has "Calibrate the camera", it works out all three. Its two pictures must come from this device: run `sudo systemctl stop zelta-device`, then `python3 zelta_device.py --picture level.jpg`. Afterwards run `sudo systemctl restart zelta-device`. Wrong values give wrong distances.
 5. **Phone.** Install the app, open Settings, enter the pairing code and choose the model file, then press Start. In Android's settings for the app, set battery use to *Unrestricted* so Android does not stop it.
 
 | On the phone | Sound |
@@ -36,7 +36,7 @@ The Orange Pi on the child (`device/`) sends its camera's video over Wi-Fi. The 
 | `Warning` water farther away | Two beeps |
 | `Not protecting` connection lost, lens covered, or phone too slow | Double beep every 3 seconds |
 
-If the connection drops during `DANGER`, the siren goes on: the child may be in the water. The distance assumes the tilt in `config.json`, because the device does not read a motion sensor yet.
+If the connection drops during `DANGER`, the siren goes on: the child may be in the water. The distance assumes the tilt in `config.json`, because the device does not read a motion sensor yet. To allow for leaning, `tilt_error_deg` is 5, so with the lens at 0.5 m the siren starts when water is about 3.7 m away by the best estimate, not at exactly 2 m.
 
 Build the app with `cd app && ./gradlew assembleDebug` (needs the Android SDK).
 
@@ -48,7 +48,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-The phone app repeats sections 5, 6, 9 and 10 of the notebook in Kotlin. After changing those sections, run `PYTHONPATH=tests python tests/make_app_fixtures.py` and then the app's tests, which fail if the two disagree. `zelta.python` also runs the real device service against the app:
+The phone app repeats the notebook's picture preparation, detection, distance and alert rules in Kotlin. After changing those, run `PYTHONPATH=tests python tests/make_app_fixtures.py` and then the app's tests, which fail if the two disagree. `zelta.python` also runs the real device service against the app:
 
 ```bash
 cd app && ./gradlew test -Dzelta.python=$(which python3)

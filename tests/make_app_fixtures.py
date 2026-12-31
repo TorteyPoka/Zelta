@@ -1,6 +1,6 @@
 """Writes the files with which the phone app checks that it agrees with Zelta.ipynb.
 
-Run from the repository's folder after changing sections 5, 6, 9 or 10 of the notebook:
+Run from the repository's folder after changing picture preparation, detection, distance or alerts in the notebook:
     PYTHONPATH=tests python tests/make_app_fixtures.py
 The model is a stand-in that only knows the colour of the drawn pools. It must never be used on real pictures.
 """
@@ -52,7 +52,7 @@ def main():
             (None, 15, 0, (240, 320), {}), (2.5, 5, -8, (75, 100), {}), (2.0, 15, 3, (240, 320), bent)]):
         frame, _ = scene(distance, pitch, roll, size=size, seed=[0, 1, 5, 6, 8, 9][i])
         cv2.imwrite(str(OUT / f"scene{i}.png"), frame[..., ::-1])
-        settings = {"height_m": 0.5, "pitch_deg": 15.0, "roll_deg": 0.0, "hfov_deg": 70.0, **camera}
+        settings = {"height_m": 0.5, "pitch_deg": 15.0, "roll_deg": 0.0, "hfov_deg": 70.0, "tilt_error_deg": 2.0 + i, **camera}
         mask = detector(frame)
         water = GroundDistance(CameraConfig(**settings)).measure(mask, pitch, roll)
         cases.append({"camera": settings, "pitch": pitch, "roll": roll, "width": mask.shape[1],

@@ -3,7 +3,7 @@ package org.zelta.guard
 import java.util.Locale
 import kotlin.math.sqrt
 
-// Section 10 of Zelta.ipynb in Kotlin. Change both together; ParityTest compares them.
+// "Warning and danger alerts" from Zelta.ipynb in Kotlin. Change both together; ParityTest compares them.
 
 /** CLEAR means the camera sees no water. It is not a promise that the area is safe. */
 enum class Level { CLEAR, WARNING, DANGER, FAULT }

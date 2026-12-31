@@ -4,7 +4,7 @@ import org.json.JSONObject
 import java.util.Arrays
 import kotlin.math.*
 
-// Section 9 of Zelta.ipynb in Kotlin. Change both together; ParityTest compares them.
+// "Distance to the water" from Zelta.ipynb in Kotlin. Change both together; ParityTest compares them.
 
 class Mask(val width: Int, val height: Int, val water: BooleanArray)
 
@@ -29,7 +29,7 @@ class CameraConfig(
             return CameraConfig(
                 json.getDouble("height_m"), json.getDouble("pitch_deg"), json.optDouble("roll_deg", 0.0),
                 json.optDouble("hfov_deg", 70.0), calibration, bend,
-                json.optDouble("tilt_error_deg", 2.0), json.optDouble("height_error_m", 0.05))
+                json.optDouble("tilt_error_deg", 5.0), json.optDouble("height_error_m", 0.05))
         }
     }
 }
