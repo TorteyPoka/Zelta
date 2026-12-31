@@ -1,6 +1,6 @@
 """Makes the code cells of Zelta.ipynb importable, so the tests check the notebook itself.
 
-Only cells tagged "library" are loaded: they define things. The others install, download or train.
+Only cells tagged "library" are loaded: they define things or hold settings. The others install, download or train.
 """
 import json
 from pathlib import Path
