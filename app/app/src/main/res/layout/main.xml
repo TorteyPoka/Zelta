@@ -1,0 +1,30 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
+
+    <LinearLayout android:id="@+id/banner"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="assertive" android:background="@color/panel"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/level" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="34sp" android:textStyle="bold" />
+        <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="18sp" />
+    </LinearLayout>
+
+    <org.zelta.guard.PictureView android:id="@+id/picture"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+    <TextView android:id="@+id/note" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp" android:paddingVertical="8dp"
+        android:textColor="@color/quiet" android:textSize="14sp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="12dp" android:paddingBottom="12dp">
+        <Button android:id="@+id/toggle" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" />
+        <Button android:id="@+id/silence" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1"
+            android:text="Silence" />
+        <Button android:id="@+id/settings" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1"
+            android:text="Settings" />
+    </LinearLayout>
+</LinearLayout>

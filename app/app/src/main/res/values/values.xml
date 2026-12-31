@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Zelta</string>
+    <color name="back">#101418</color>
+    <color name="panel">#1B2128</color>
+    <color name="ink">#F2F5F7</color>
+    <color name="quiet">#A9B4BE</color>
+    <style name="Zelta" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:colorAccent">#5CC8FF</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/quiet</item>
+        <item name="android:statusBarColor">@color/back</item>
+        <item name="android:navigationBarColor">@color/back</item>
+    </style>
+    <style name="Zelta.Bar" parent="android:Theme.Material">
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:colorPrimary">@color/back</item>
+        <item name="android:colorAccent">#5CC8FF</item>
+    </style>
+</resources>
