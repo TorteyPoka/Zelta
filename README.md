@@ -9,16 +9,19 @@ Zelta is a camera worn on a toddler's chest. It finds water in ordinary RGB pict
 
 ## Dataset
 ```text
-my_dataset/
-├── images/1.jpg     the original picture
-└── masks/1.png      same number, same size: water is white, everything else is black
+MyDrive/Zelta/Dataset/
+├── _image/1.jpg       the original picture
+├── _mask_png/1.png    same size: water is white, everything else is black
+└── _mask_json/1       the same mask from Label Studio (1.json also works)
 ```
-Every image needs a mask. Training does not start if one is missing or is not black and white.
+Every picture needs both masks, and the two must agree. Training does not start if a mask is missing, damaged or different.
+
+Floating plants with water all around them are labelled water. Plants joined to the bank are labelled non-water.
 
 ## What the notebook does
-1. Trains on a public dataset, ADE20K from MIT, rewritten in the format above. Its pictures are for non-commercial research and education only.
-2. Continues training on your own dataset.
-3. Measures the distance to the water from the camera's height and tilt.
+1. Trains on your own dataset. It learns only from pixels on which both masks agree.
+2. Calibrates the camera from two pictures of a mark on the ground: one with the camera level and still, one with it held at its normal wearing height.
+3. Measures the distance to the water along the ground, from the point under the camera, using that height and tilt. A motion sensor is optional and makes the tilt live.
 4. Raises `DANGER` at 2 m or closer and `WARNING` for water farther away. It shows `FAULT` if the camera cannot see.
 
 ## Tests

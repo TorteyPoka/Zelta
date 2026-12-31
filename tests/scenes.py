@@ -1,4 +1,5 @@
 """Computer-drawn ground and pool scenes whose water distance is known exactly."""
+import json
 import math
 
 import cv2
@@ -39,13 +40,18 @@ def scene(distance, pitch=15.0, roll=0.0, height=0.5, hfov=70.0, size=(180, 320)
 
 
 def write_dataset(root, count, size=(180, 320), dry_every=5):
-    (root / "images").mkdir(parents=True)
-    (root / "masks").mkdir()
+    for folder in ("_image", "_mask_png", "_mask_json"):
+        (root / folder).mkdir(parents=True)
     rng = np.random.default_rng(1)
     for i in range(count):
         distance = None if i % dry_every == 0 else rng.uniform(0.3, 5)
         image, mask = scene(distance, rng.uniform(5, 30), rng.uniform(-8, 8), seed=i, size=size,
                             half_width=rng.uniform(0.6, 3), length=rng.uniform(1, 5))
         name = str(i + 1)
-        cv2.imwrite(str(root / "images" / f"{name}.jpg"), image[..., ::-1])
-        cv2.imwrite(str(root / "masks" / f"{name}.png"), mask)
+        cv2.imwrite(str(root / "_image" / f"{name}.jpg"), image[..., ::-1])
+        cv2.imwrite(str(root / "_mask_png" / f"{name}.png"), mask)
+        outlines, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        areas = [{"type": "polygonlabels", "original_width": size[1], "original_height": size[0],
+                  "value": {"points": (o[:, 0] * [100 / size[1], 100 / size[0]]).tolist(), "polygonlabels": ["water"]}}
+                 for o in outlines if len(o) > 2]
+        (root / "_mask_json" / f"{name}.json").write_text(json.dumps({"result": areas}))
